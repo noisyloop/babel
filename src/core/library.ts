@@ -94,6 +94,14 @@ export class Library {
     return { hexagon: hexToString(rest), wall: wall + 1, shelf: shelf + 1, volume: volume + 1, page: page + 1 };
   }
 
+  private maxHexLength = 0;
+
+  /** Length of the longest hexagon name. Anything longer can't be a real address. */
+  get hexagonNameLength(): number {
+    if (!this.maxHexLength) this.maxHexLength = hexToString((this.size - 1n) / PAGES_PER_HEXAGON).length;
+    return this.maxHexLength;
+  }
+
   indexAt(loc: Location): bigint {
     const check = (name: string, v: number, max: number) => {
       if (!Number.isInteger(v) || v < 1 || v > max) throw new LibraryError(`${name} must be between 1 and ${max}.`);
@@ -102,6 +110,9 @@ export class Library {
     check("Shelf", loc.shelf, SHELVES);
     check("Volume", loc.volume, VOLUMES);
     check("Page", loc.page, PAGES);
+    // Check the length first: converting a huge (e.g. maliciously long) name is slow
+    // enough to freeze the page, and it couldn't be a real address anyway.
+    if (loc.hexagon.length > this.hexagonNameLength) throw new LibraryError("That hexagon is past the end of the library.");
     const hex = hexFromString(loc.hexagon);
     const index =
       ((((hex * BigInt(WALLS) + BigInt(loc.wall - 1)) * BigInt(SHELVES) + BigInt(loc.shelf - 1)) * BigInt(VOLUMES) +

@@ -3,6 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Hosts that can set headers (see vercel.json) send a stricter copy of this policy. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
     <title>The Library of Babel</title>
     <meta name="description" content="Every page that could ever be written, in three alphabets. Search for any text and find the page that holds it." />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -25,7 +31,7 @@
       <section class="panel" aria-labelledby="search-title">
         <form id="search-form">
           <label id="search-title" for="query">Find the page that says…</label>
-          <textarea id="query" rows="3" placeholder="Type anything: a sentence, your name, tomorrow's headline"></textarea>
+          <textarea id="query" rows="3" maxlength="20000" placeholder="Type anything: a sentence, your name, tomorrow's headline"></textarea>
           <fieldset class="fills">
             <legend>Around your text</legend>
             <label><input type="radio" name="fill" value="readable" checked /> Real words</label>
@@ -43,7 +49,7 @@
           <summary>Go to an address</summary>
           <form id="goto-form">
             <label for="goto-hex">Hexagon</label>
-            <textarea id="goto-hex" rows="2" spellcheck="false" autocomplete="off"></textarea>
+            <textarea id="goto-hex" rows="2" maxlength="5000" spellcheck="false" autocomplete="off"></textarea>
             <div class="goto-grid">
               <label>Wall <input id="goto-wall" type="number" min="1" max="4" value="1" required /></label>
               <label>Shelf <input id="goto-shelf" type="number" min="1" max="5" value="1" required /></label>

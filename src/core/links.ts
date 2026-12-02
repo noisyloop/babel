@@ -14,6 +14,14 @@ import { FILLS, type Fill } from "./search.ts";
  * same amount of information). A short link stays short because it stores the
  * searched text and a seed instead, and recomputes the page from them.
  */
+/**
+ * Upper bounds for anything read from a URL. Links can come from anyone, so
+ * nothing in one is trusted to be a sensible size.
+ */
+export const MAX_TEXT_LENGTH = 20_000; // comfortably more than one page in any mode
+export const MAX_HEXAGON_LENGTH = 5_000; // the longest real name is 4,512 (Full)
+const MAX_SEED_LENGTH = 64;
+
 export type Route =
   | { kind: "home" }
   | { kind: "page"; mode: ModeId; location: Location; highlight?: { start: number; length: number } }
@@ -42,22 +50,28 @@ export function parseRoute(hash: string): Route | null {
 
   if (parts[0] === "s") {
     if (parts.length < 5) return null;
-    const [, mode, fill, seed, ...textParts] = parts;
+    const [, mode, fill, rawSeed, ...textParts] = parts;
     if (!isModeId(mode) || !(FILLS as readonly string[]).includes(fill)) return null;
+    let seed: string;
+    let text: string;
     try {
       // The text may itself contain encoded slashes; rejoin defensively.
-      return { kind: "search", mode, fill: fill as Fill, seed: decodeURIComponent(seed), text: decodeURIComponent(textParts.join("/")) };
+      seed = decodeURIComponent(rawSeed);
+      text = decodeURIComponent(textParts.join("/"));
     } catch {
       return null;
     }
+    if (!/^[0-9a-z]+$/i.test(seed) || seed.length > MAX_SEED_LENGTH || text.length > MAX_TEXT_LENGTH) return null;
+    return { kind: "search", mode, fill: fill as Fill, seed, text };
   }
 
   if (parts.length === 6 && isModeId(parts[0])) {
     const [mode, hexagon, ...nums] = parts;
+    if (hexagon.length > MAX_HEXAGON_LENGTH || !/^[0-9a-zA-Z]+$/.test(hexagon)) return null;
+    if (!nums.every((n) => /^\d{1,3}$/.test(n))) return null;
     const [wall, shelf, volume, page] = nums.map(Number);
-    if (![wall, shelf, volume, page].every(Number.isInteger)) return null;
     const route: Route = { kind: "page", mode, location: { hexagon, wall, shelf, volume, page } };
-    const m = /(?:^|&)h=(\d+)-(\d+)/.exec(query);
+    const m = /(?:^|&)h=(\d{1,6})-(\d{1,6})(?:&|$)/.exec(query);
     if (m) route.highlight = { start: Number(m[1]), length: Number(m[2]) };
     return route;
   }
