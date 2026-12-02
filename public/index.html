@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Library of Babel</title>
+    <meta name="description" content="Every page that could ever be written, in three alphabets. Search for any text and find the page that holds it." />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="masthead">
+      <h1>The Library of Babel</h1>
+      <p class="tagline">Every page that could ever be written is already on a shelf here. Find yours.</p>
+    </header>
+
+    <main>
+      <nav class="modes" aria-label="Library">
+        <button type="button" data-mode="classic">Classic</button>
+        <button type="button" data-mode="full">Full</button>
+        <button type="button" data-mode="words">Words</button>
+      </nav>
+      <p id="mode-desc" class="mode-desc"></p>
+
+      <section class="panel" aria-labelledby="search-title">
+        <form id="search-form">
+          <label id="search-title" for="query">Find the page that says…</label>
+          <textarea id="query" rows="3" placeholder="Type anything: a sentence, your name, tomorrow's headline"></textarea>
+          <fieldset class="fills">
+            <legend>Around your text</legend>
+            <label><input type="radio" name="fill" value="readable" checked /> Real words</label>
+            <label><input type="radio" name="fill" value="random" /> Random letters</label>
+            <label><input type="radio" name="fill" value="exact" /> Nothing (just your text)</label>
+          </fieldset>
+          <div class="actions">
+            <button type="submit" class="primary">Search the library</button>
+            <button type="button" id="random-btn">Open a random page</button>
+          </div>
+          <p id="search-note" class="note" role="status"></p>
+        </form>
+
+        <details class="goto">
+          <summary>Go to an address</summary>
+          <form id="goto-form">
+            <label for="goto-hex">Hexagon</label>
+            <textarea id="goto-hex" rows="2" spellcheck="false" autocomplete="off"></textarea>
+            <div class="goto-grid">
+              <label>Wall <input id="goto-wall" type="number" min="1" max="4" value="1" required /></label>
+              <label>Shelf <input id="goto-shelf" type="number" min="1" max="5" value="1" required /></label>
+              <label>Volume <input id="goto-volume" type="number" min="1" max="32" value="1" required /></label>
+              <label>Page <input id="goto-page" type="number" min="1" max="410" value="1" required /></label>
+            </div>
+            <button type="submit">Go</button>
+          </form>
+        </details>
+      </section>
+
+      <section id="result" class="result" hidden aria-live="polite">
+        <div class="location">
+          <div class="hex-row">
+            <span class="label">Hexagon</span>
+            <code id="hex" class="hex"></code>
+            <button type="button" id="hex-toggle" class="link">show all</button>
+          </div>
+          <div class="coords">
+            <span>Wall <b id="loc-wall"></b></span>
+            <span>Shelf <b id="loc-shelf"></b></span>
+            <span>Volume <b id="loc-volume"></b></span>
+            <span>Page <b id="loc-page"></b> of 410</span>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button type="button" id="prev-btn" aria-label="Previous page">← Previous</button>
+          <button type="button" id="next-btn" aria-label="Next page">Next →</button>
+          <span class="spacer"></span>
+          <button type="button" id="copy-short" hidden>Copy short link</button>
+          <button type="button" id="copy-link">Copy full link</button>
+          <button type="button" id="copy-hex">Copy hexagon</button>
+        </div>
+        <article id="page" class="page"></article>
+      </section>
+
+      <p id="error" class="error" role="alert" hidden></p>
+    </main>
+
+    <footer>
+      <p id="stats"></p>
+      <p>
+        After Jorge Luis Borges' 1941 story. Nothing is stored: every page is computed from its address, and every
+        address from its page.
+      </p>
+    </footer>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+    <script type="module" src="js/ui/main.js"></script>
+  </body>
+</html>
