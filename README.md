@@ -67,6 +67,20 @@ npm run dev       # build, then serve dist/ at http://localhost:5173
 `npm run build` writes a static site to `dist/`. On Vercel, import the repo and it picks up `vercel.json`. Netlify,
 Cloudflare Pages and GitHub Pages work the same way: build command `npm run build`, output directory `dist`.
 
+## Security and privacy
+
+- **Searches never leave the browser.** Everything after `#` in a URL stays on the device and is never sent to
+  the server, so the host never sees what anyone searched for.
+- **But links aren't secret.** A short link contains the searched text in plain view, and anyone with a full link
+  can open the page. The library is a reversible shuffle, not encryption, so don't put anything private in it.
+- **Untrusted text is never treated as HTML.** Pages and search text are inserted with `textContent` only, and a
+  Content Security Policy allows only the site's own scripts and styles (`vercel.json` sends it as a header; a
+  `<meta>` copy in `index.html` covers hosts that can't set headers).
+- **Links are size-checked before any math.** Shared links can come from anyone, so oversized hexagons, texts and
+  seeds are rejected up front instead of freezing the tab.
+- **The dev server is local-only.** `npm run dev` listens on `127.0.0.1` and serves only files inside `dist/`.
+  It's for development, not production.
+
 ## Keeping links working
 
 Every address depends on the alphabets, the word list, the page lengths and `LIBRARY_VERSION`. Changing any of
